@@ -1,0 +1,186 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  padding: 24px;
+  color: #e2e8f0;
+  background: #0f172a;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  width: min(100%, 980px);
+  margin: 0 auto;
+}
+
+.page-header {
+  margin-bottom: 20px;
+}
+
+.page-header h1 {
+  margin: 0 0 8px;
+  color: #f8fafc;
+  font-size: 28px;
+}
+
+.page-header p,
+.objects-panel p {
+  margin: 0;
+  color: #cbd5e1;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 640px) minmax(240px, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.map-panel,
+.objects-panel {
+  overflow: hidden;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background: #1e293b;
+}
+
+.map-panel {
+  width: 100%;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid #334155;
+}
+
+.controls label {
+  display: grid;
+  gap: 6px;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.controls input[type='text'],
+.controls select {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  color: #f8fafc;
+  background: #0f172a;
+  font: inherit;
+}
+
+.controls input[type='color'] {
+  width: 56px;
+  height: 36px;
+  padding: 3px;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  background: #0f172a;
+}
+
+.game-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.game-actions button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #0f766e;
+  border-radius: 6px;
+  color: #f0fdfa;
+  background: #115e59;
+  font: inherit;
+  cursor: pointer;
+}
+
+.game-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.objects-panel {
+  padding: 16px;
+}
+
+.objects-panel h2 {
+  margin: 0 0 14px;
+  color: #f8fafc;
+  font-size: 18px;
+}
+
+.zone-status,
+.monitor-status {
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #334155;
+}
+
+.zone-status--active {
+  border-color: #16a34a;
+  background: #166534;
+}
+
+.zone-status p,
+.monitor-status p {
+  margin: 0;
+  color: #f8fafc;
+}
+
+.zone-status .zone-timer {
+  margin-top: 8px;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.zone-status h2,
+.monitor-status h2 {
+  margin-bottom: 8px;
+}
+
+.objects-panel ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.objects-panel li {
+  line-height: 1.5;
+}
+
+.objects-panel li strong {
+  color: #6ee7b7;
+}
+
+.objects-panel li span {
+  display: block;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+@media (max-width: 920px) {
+  body {
+    padding: 16px;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .objects-panel {
+    width: min(100%, 640px);
+  }
+}
