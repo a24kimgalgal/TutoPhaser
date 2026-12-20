@@ -171,6 +171,100 @@ body {
   font-size: 13px;
 }
 
+.room-monitor {
+  margin-top: 20px;
+}
+
+.room-monitor h2 {
+  margin-bottom: 10px;
+}
+
+.monitor-mini {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #10b981;
+  border-radius: 8px;
+  background: #020617;
+  cursor: pointer;
+}
+
+.monitor-mini:focus-visible,
+.boto-tancar:focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 3px;
+}
+
+.monitor-mini video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.monitor-mini span {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  color: #f8fafc;
+  background: #0f172acc;
+  font-size: 12px;
+}
+
+.modal-overlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #020617d9;
+}
+
+.modal-caixa {
+  width: min(960px, 100%);
+  overflow: hidden;
+  border: 1px solid #475569;
+  border-radius: 12px;
+  background: #1e293b;
+  box-shadow: 0 24px 80px #0009;
+}
+
+.modal-capcalera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+}
+
+.modal-capcalera h2 {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 18px;
+}
+
+.boto-tancar {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border: 1px solid #64748b;
+  border-radius: 6px;
+  color: #f8fafc;
+  background: #334155;
+  font: inherit;
+  cursor: pointer;
+}
+
+.video-gran {
+  display: block;
+  width: 100%;
+  max-height: calc(100vh - 120px);
+  aspect-ratio: 16 / 9;
+  background: #020617;
+  object-fit: contain;
+}
+
 @media (max-width: 920px) {
   body {
     padding: 16px;
@@ -182,5 +276,19 @@ body {
 
   .objects-panel {
     width: min(100%, 640px);
+  }
+}
+
+@media (max-width: 600px) {
+  .modal-overlay {
+    padding: 12px;
+  }
+
+  .modal-capcalera {
+    padding: 12px;
+  }
+
+  .modal-capcalera h2 {
+    font-size: 15px;
   }
 }

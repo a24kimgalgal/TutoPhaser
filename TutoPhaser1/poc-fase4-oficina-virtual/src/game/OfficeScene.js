@@ -1,24 +1,25 @@
 import Phaser from 'phaser'
 
-const DIRECCIONES = {
-  abajo: { frames: [0, 4, 8, 12], reposo: 0 },
-  izquierda: { frames: [1, 5, 9, 13], reposo: 1 },
-  arriba: { frames: [2, 6, 10, 14], reposo: 2 },
-  derecha: { frames: [3, 7, 11, 15], reposo: 3 },
+const DIRECCIONS = {
+  avall: { frames: [0, 4, 8, 12], repos: 0 },
+  esquerra: { frames: [1, 5, 9, 13], repos: 1 },
+  amunt: { frames: [2, 6, 10, 14], repos: 2 },
+  dreta: { frames: [3, 7, 11, 15], repos: 3 },
 }
 
 export class OfficeScene extends Phaser.Scene {
   constructor() {
     super('OfficeScene')
-    this.ultimaDireccion = 'abajo'
+    this.ultimaDireccio = 'avall'
     this.zonaActual = undefined
     this.monitorActual = undefined
+    this.controlsBloquejats = false
   }
 
   preload() {
-    this.load.image('tiles_oficina', '/assets/tileset.png')
-    this.load.tilemapTiledJSON('mapa_oficina', '/assets/mapa.json')
-    this.load.spritesheet('george', '/assets/george.png', {
+    this.load.image('tiles_oficina', '/assets/tilesets/pixel_office.png')
+    this.load.tilemapTiledJSON('mapa_oficina', '/assets/maps/oficina.json')
+    this.load.spritesheet('george', '/assets/sprites/george.png', {
       frameWidth: 48,
       frameHeight: 48,
     })
@@ -26,16 +27,19 @@ export class OfficeScene extends Phaser.Scene {
 
   create() {
     const map = this.make.tilemap({ key: 'mapa_oficina' })
-    const tileset = map.addTilesetImage('tileset_tiled', 'tiles_oficina')
+    const tileset = map.addTilesetImage('pixel_office', 'tiles_oficina')
 
     if (!tileset) {
-      console.error('Error: revisa el nombre tileset_tiled y su imagen en Tiled')
+      console.error('Error: comprova el nom pixel_office i la imatge a Tiled')
       return
     }
 
     map.createLayer('Terra', tileset, 0, 0)
     map.createLayer('Mobles', tileset, 0, 0)
     this.capaParets = map.createLayer('Parets', tileset, 0, 0)
+    this.cameras.main
+      .setZoom(1.25)
+      .centerOn(map.widthInPixels / 2, map.heightInPixels / 2)
     this.capaParets?.setCollisionByProperty({ collides: true })
     this.physics.world.setBounds(0, 0, map.widthInPixels, map.heightInPixels)
 
@@ -46,10 +50,11 @@ export class OfficeScene extends Phaser.Scene {
 
     capaObjectes?.objects.forEach((obj) => {
       const props = this.obtenirPropietats(obj)
+      const tipus = props.tipus ?? props.tipo
       const cx = obj.x + (obj.width || 0) / 2
       const cy = obj.y + (obj.height || 0) / 2
 
-      if (props.tipo === 'spawn') {
+      if (tipus === 'spawn') {
         this.avatar = this.physics.add.sprite(cx, cy, 'george')
         this.avatar.setDepth(10)
         this.avatar.body
@@ -74,13 +79,15 @@ export class OfficeScene extends Phaser.Scene {
         }).setOrigin(0.5).setDepth(11)
       }
 
-      if (props.tipo === 'zona') {
+      if (tipus === 'zona') {
         const zona = {
           x: obj.x,
           y: obj.y,
           width: obj.width,
           height: obj.height,
           nom: props.nomSala || 'Zona',
+          streamUrl: props.streamUrl || null,
+          titolMonitor: props.titolMonitor || props.nomSala || 'Monitor de la sala',
         }
         this.zones.push(zona)
         this.add
@@ -102,7 +109,7 @@ export class OfficeScene extends Phaser.Scene {
         })
       }
 
-      if (props.tipo === 'monitor') {
+      if (tipus === 'monitor') {
         const monitor = {
           x: obj.x,
           y: obj.y,
@@ -137,9 +144,9 @@ export class OfficeScene extends Phaser.Scene {
   }
 
   crearAnimacions() {
-    Object.entries(DIRECCIONES).forEach(([direccion, { frames }]) => {
+    Object.entries(DIRECCIONS).forEach(([direccio, { frames }]) => {
       this.anims.create({
-        key: `george-${direccion}`,
+        key: `george-${direccio}`,
         frames: this.anims.generateFrameNumbers('george', { frames }),
         frameRate: 8,
         repeat: -1,
@@ -152,27 +159,27 @@ export class OfficeScene extends Phaser.Scene {
       return
     }
 
-    const movimientoX =
+    const movimentX = this.controlsBloquejats ? 0 :
       Number(this.teclat.D.isDown || this.fletxes.right.isDown) -
       Number(this.teclat.A.isDown || this.fletxes.left.isDown)
-    const movimientoY =
+    const movimentY = this.controlsBloquejats ? 0 :
       Number(this.teclat.S.isDown || this.fletxes.down.isDown) -
       Number(this.teclat.W.isDown || this.fletxes.up.isDown)
-    const magnitud = Math.hypot(movimientoX, movimientoY) || 1
-    const sprint = this.teclaSprint.isDown
+    const magnitud = Math.hypot(movimentX, movimentY) || 1
+    const cursa = !this.controlsBloquejats && this.teclaSprint.isDown
 
     this.avatar.body.setVelocity(
-      (movimientoX / magnitud) * (sprint ? 260 : 160),
-      (movimientoY / magnitud) * (sprint ? 260 : 160),
+      (movimentX / magnitud) * (cursa ? 260 : 160),
+      (movimentY / magnitud) * (cursa ? 260 : 160),
     )
 
-    if (movimientoX || movimientoY) {
-      this.ultimaDireccion = this.obtenerDireccion(movimientoX, movimientoY)
-      this.avatar.anims.timeScale = sprint ? 1.6 : 1
-      this.avatar.anims.play(`george-${this.ultimaDireccion}`, true)
+    if (movimentX || movimentY) {
+      this.ultimaDireccio = this.obtenirDireccio(movimentX, movimentY)
+      this.avatar.anims.timeScale = cursa ? 1.6 : 1
+      this.avatar.anims.play(`george-${this.ultimaDireccio}`, true)
     } else {
       this.avatar.anims.stop()
-      this.avatar.setFrame(DIRECCIONES[this.ultimaDireccion].reposo)
+      this.avatar.setFrame(DIRECCIONS[this.ultimaDireccio].repos)
     }
 
     this.etiqueta?.setPosition(this.avatar.x, this.avatar.y - 30)
@@ -181,11 +188,11 @@ export class OfficeScene extends Phaser.Scene {
     this.actualitzarMonitorProper()
   }
 
-  obtenerDireccion(x, y) {
+  obtenirDireccio(x, y) {
     if (Math.abs(x) > Math.abs(y)) {
-      return x < 0 ? 'izquierda' : 'derecha'
+      return x < 0 ? 'esquerra' : 'dreta'
     }
-    return y < 0 ? 'arriba' : 'abajo'
+    return y < 0 ? 'amunt' : 'avall'
   }
 
   actualitzarZona() {
@@ -197,11 +204,18 @@ export class OfficeScene extends Phaser.Scene {
       y >= item.y &&
       y <= item.y + item.height,
     )
-    const nomZona = zona?.nom || null
+    const dadaZona = zona
+      ? {
+          nom: zona.nom,
+          nomSala: zona.nom,
+          streamUrl: zona.streamUrl,
+          titolMonitor: zona.titolMonitor,
+        }
+      : null
 
-    if (nomZona !== this.zonaActual) {
-      this.zonaActual = nomZona
-      this.game.events.emit('canvi-zona', nomZona)
+    if (zona !== this.zonaActual) {
+      this.zonaActual = zona
+      this.game.events.emit('canvi-zona', dadaZona)
     }
   }
 
@@ -233,6 +247,15 @@ export class OfficeScene extends Phaser.Scene {
 
   actualitzarEstat(estat) {
     this.textEstat?.setText(estat || 'Disponible')
+  }
+
+  bloquejarControls(bloquejat) {
+    this.controlsBloquejats = Boolean(bloquejat)
+    if (this.input.keyboard) {
+      this.input.keyboard.resetKeys()
+      this.input.keyboard.enabled = !this.controlsBloquejats
+    }
+    this.avatar?.body?.setVelocity(0, 0)
   }
 
   obtenirPropietats(obj) {

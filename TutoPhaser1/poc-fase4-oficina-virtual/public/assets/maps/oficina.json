@@ -965,7 +965,7 @@
         },
         {
           "id": 2,
-          "name": "Sala de Reuniones",
+          "name": "Sala de reunions",
           "rotation": 0,
           "visible": true,
           "x": 32,
@@ -974,14 +974,24 @@
           "height": 160,
           "properties": [
             {
-              "name": "tipo",
+              "name": "tipus",
               "type": "string",
               "value": "zona"
             },
             {
               "name": "nomSala",
               "type": "string",
-              "value": "Sala de Reuniones"
+              "value": "Sala de reunions"
+            },
+            {
+              "name": "streamUrl",
+              "type": "string",
+              "value": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+            },
+            {
+              "name": "titolMonitor",
+              "type": "string",
+              "value": "Sala de reunions · Canal 01"
             },
             {
               "name": "aforament",
@@ -992,7 +1002,7 @@
         },
         {
           "id": 3,
-          "name": "Pantalla Codi",
+          "name": "Pantalla de codi",
           "rotation": 0,
           "visible": true,
           "x": 240,
@@ -1008,13 +1018,13 @@
             {
               "name": "titol",
               "type": "string",
-              "value": "Pantalla Codi"
+              "value": "Pantalla de codi"
             }
           ]
         },
         {
           "id": 4,
-          "name": "Zona Cafe",
+          "name": "Zona de cafè",
           "rotation": 0,
           "visible": true,
           "x": 352,
@@ -1023,14 +1033,24 @@
           "height": 128,
           "properties": [
             {
-              "name": "tipo",
+              "name": "tipus",
               "type": "string",
               "value": "zona"
             },
             {
               "name": "nomSala",
               "type": "string",
-              "value": "Zona Cafe"
+              "value": "Zona de cafè"
+            },
+            {
+              "name": "streamUrl",
+              "type": "string",
+              "value": "https://media.w3.org/2010/05/sintel/trailer.mp4"
+            },
+            {
+              "name": "titolMonitor",
+              "type": "string",
+              "value": "Càmera de descans · Canal 02"
             },
             {
               "name": "aforament",
@@ -1041,7 +1061,7 @@
         },
         {
           "id": 5,
-          "name": "Pantalla Info",
+          "name": "Pantalla d'informació",
           "rotation": 0,
           "visible": true,
           "x": 448,
@@ -1057,7 +1077,7 @@
             {
               "name": "titol",
               "type": "string",
-              "value": "Pantalla Info"
+              "value": "Pantalla d'informació"
             }
           ]
         }
@@ -1079,11 +1099,11 @@
     {
       "columns": 4,
       "firstgid": 1,
-      "image": "tileset.png",
+      "image": "../tilesets/pixel_office.png",
       "imageheight": 64,
       "imagewidth": 128,
       "margin": 0,
-      "name": "tileset_tiled",
+      "name": "pixel_office",
       "spacing": 0,
       "tilecount": 8,
       "tileheight": 32,
