@@ -120,7 +120,8 @@ body {
 }
 
 .zone-status,
-.monitor-status {
+.monitor-status,
+.network-status {
   margin-bottom: 16px;
   padding: 12px;
   border: 1px solid #475569;
@@ -145,9 +146,69 @@ body {
   font-size: 13px;
 }
 
+.zone-status .room-volume {
+  margin-top: 8px;
+  color: #a7f3d0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .zone-status h2,
-.monitor-status h2 {
+.monitor-status h2,
+.network-status h2 {
   margin-bottom: 8px;
+}
+
+.network-status p {
+  margin: 0 0 6px;
+}
+
+.network-status strong {
+  color: #a7f3d0;
+}
+
+.network-status .muted-copy {
+  margin: 8px 0 0;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.player-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.player-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: #f8fafc;
+  font-size: 13px;
+}
+
+.player-led {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+}
+
+.player-led--near {
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade8077;
+}
+
+.player-led--far {
+  background: #64748b;
+}
+
+.player-distance {
+  margin-left: auto;
+  color: #cbd5e1;
 }
 
 .objects-panel ul {
@@ -201,6 +262,10 @@ body {
   object-fit: cover;
 }
 
+.monitor-mini .video-mini {
+  height: auto;
+}
+
 .monitor-mini span {
   position: absolute;
   right: 8px;
@@ -210,6 +275,31 @@ body {
   color: #f8fafc;
   background: #0f172acc;
   font-size: 12px;
+}
+
+.sound-toggle {
+  min-height: 36px;
+  margin-top: 10px;
+  padding: 6px 12px;
+  border: 1px solid #0f766e;
+  border-radius: 6px;
+  color: #f0fdfa;
+  background: #115e59;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sound-error {
+  margin-top: 8px !important;
+  color: #fecaca !important;
+  font-size: 13px;
+}
+
+.sound-toggle:focus-visible,
+.game-actions button:focus-visible,
+.boto-tancar:focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 3px;
 }
 
 .modal-overlay {
@@ -263,6 +353,10 @@ body {
   aspect-ratio: 16 / 9;
   background: #020617;
   object-fit: contain;
+}
+
+.video-gran-slot {
+  width: 100%;
 }
 
 @media (max-width: 920px) {

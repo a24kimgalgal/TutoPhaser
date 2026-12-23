@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
+import { Multiplayer } from './Multiplayer.js'
 
-const DIRECCIONS = {
+export const DIRECCIONS = {
   avall: { frames: [0, 4, 8, 12], repos: 0 },
   esquerra: { frames: [1, 5, 9, 13], repos: 1 },
   amunt: { frames: [2, 6, 10, 14], repos: 2 },
@@ -122,11 +123,11 @@ export class OfficeScene extends Phaser.Scene {
           .rectangle(cx, cy, obj.width, obj.height, 0x0f172a, 0.95)
           .setStrokeStyle(2, 0x38bdf8)
         this.add.text(cx, cy, monitor.titol, {
-            fontSize: '11px',
-            color: '#bae6fd',
-            align: 'center',
-            wordWrap: { width: Math.max(obj.width - 8, 60) },
-          })
+          fontSize: '11px',
+          color: '#bae6fd',
+          align: 'center',
+          wordWrap: { width: Math.max(obj.width - 8, 60) },
+        })
           .setOrigin(0.5)
 
         elementsDetectats.push({
@@ -140,7 +141,30 @@ export class OfficeScene extends Phaser.Scene {
     this.teclat = this.input.keyboard.addKeys('W,A,S,D')
     this.fletxes = this.input.keyboard.createCursorKeys()
     this.teclaSprint = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT)
+
+    this.multiplayer = new Multiplayer(this)
+    this.handleXarxaJugadors = (jugadors) => this.multiplayer?.actualitzarJugadors(jugadors)
+    this.handlePerfilLocal = (perfil) => this.multiplayer?.actualitzarPerfil(perfil)
+    this.game.events.on('xarxa:jugadors', this.handleXarxaJugadors)
+    this.game.events.on('perfil:local', this.handlePerfilLocal)
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.netjar, this)
+
     this.game.events.emit('mapa-carregat', elementsDetectats)
+    if (this.avatar) {
+      this.game.events.emit('preparat', {
+        x: this.avatar.x,
+        y: this.avatar.y,
+        direccio: this.ultimaDireccio,
+        movent: false,
+      })
+    }
+  }
+
+  netjar() {
+    this.game.events.off('xarxa:jugadors', this.handleXarxaJugadors)
+    this.game.events.off('perfil:local', this.handlePerfilLocal)
+    this.multiplayer?.destruir()
+    this.multiplayer = null
   }
 
   crearAnimacions() {
@@ -155,18 +179,21 @@ export class OfficeScene extends Phaser.Scene {
   }
 
   update() {
-    if (!this.avatar?.body) {
-      return
-    }
+    if (!this.avatar?.body) return
 
-    const movimentX = this.controlsBloquejats ? 0 :
+    const activeElement = document.activeElement
+    const focusEnCamp = activeElement?.matches?.(
+      'input, select, textarea, [contenteditable="true"], [role="dialog"]',
+    ) || activeElement?.closest?.('[role="dialog"]')
+    const controlsAturats = this.controlsBloquejats || Boolean(focusEnCamp)
+    const movimentX = controlsAturats ? 0 :
       Number(this.teclat.D.isDown || this.fletxes.right.isDown) -
       Number(this.teclat.A.isDown || this.fletxes.left.isDown)
-    const movimentY = this.controlsBloquejats ? 0 :
+    const movimentY = controlsAturats ? 0 :
       Number(this.teclat.S.isDown || this.fletxes.down.isDown) -
       Number(this.teclat.W.isDown || this.fletxes.up.isDown)
     const magnitud = Math.hypot(movimentX, movimentY) || 1
-    const cursa = !this.controlsBloquejats && this.teclaSprint.isDown
+    const cursa = !controlsAturats && this.teclaSprint.isDown
 
     this.avatar.body.setVelocity(
       (movimentX / magnitud) * (cursa ? 260 : 160),
@@ -186,12 +213,11 @@ export class OfficeScene extends Phaser.Scene {
     this.textEstat?.setPosition(this.avatar.x, this.avatar.y + 30)
     this.actualitzarZona()
     this.actualitzarMonitorProper()
+    this.multiplayer?.actualitzarLocal()
   }
 
   obtenirDireccio(x, y) {
-    if (Math.abs(x) > Math.abs(y)) {
-      return x < 0 ? 'esquerra' : 'dreta'
-    }
+    if (Math.abs(x) > Math.abs(y)) return x < 0 ? 'esquerra' : 'dreta'
     return y < 0 ? 'amunt' : 'avall'
   }
 
@@ -235,16 +261,6 @@ export class OfficeScene extends Phaser.Scene {
     }
   }
 
-  actualitzarNom(nom) {
-    this.etiqueta?.setText(nom.trim() || 'George')
-  }
-
-  canviarColor(color) {
-    if (!/^#[\da-f]{6}$/i.test(color)) return
-
-    this.avatar?.setTint(Number.parseInt(color.slice(1), 16))
-  }
-
   actualitzarEstat(estat) {
     this.textEstat?.setText(estat || 'Disponible')
   }
@@ -265,3 +281,5 @@ export class OfficeScene extends Phaser.Scene {
     }, {})
   }
 }
+
+OfficeScene.DIRECCIONS = DIRECCIONS
