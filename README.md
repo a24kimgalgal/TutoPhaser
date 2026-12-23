@@ -10,7 +10,8 @@ El projecte es desenvolupa per fases. Cada branca conserva una versió funcional
 | `PoC_Fase2` | Mapa Tiled | Carrega i mostra un mapa exportat des de Tiled. |
 | `PoC_Fase3` | Moviment i interacció | Afegeix moviment, animacions, col·lisions i detecció de zones i monitors. |
 | `PoC_Fase4` | Oficina interactiva | Afegeix continguts MP4 per sala, temporitzador, modal i bloqueig de controls. |
-| `main` | Versió final | Conté la implementació completa de la Fase 4. |
+| `PoC_Fase5` | Multijugador i proximitat | Afegeix presència multiclient, radar i volum espacial per sala. |
+| `main` | Versió final | Conté la implementació completa de la Fase 5. |
 
 ## Evolució del projecte
 
@@ -77,6 +78,22 @@ Tot i que la col·lisió ja està preparada a Tiled, aquesta fase encara no incl
 
 **Projecte:** `TutoPhaser1/poc-fase4-oficina-virtual/`
 
+### Fase 5: multijugador i proximitat
+
+**Objectiu:** afegir presència i proximitat entre diversos usuaris sense canviar les funcionalitats principals de l'oficina.
+
+- Cada navegador crea un perfil independent amb nom i color.
+- Un servidor relay Socket.IO retransmet posicions i perfils en memòria.
+- Els avatars remots es representen al mapa amb interpolació i Tweens.
+- Un radar circular mostra els companys que es troben a 130 px o menys.
+- El volum del vídeo de cada sala varia segons la distància al centre i arriba a zero fora de la zona.
+- El mateix vídeo continua reproduint-se quan es trasllada entre la miniatura i el modal.
+- El relay no guarda dades i no gestiona WebRTC ni compartició d'àudio.
+
+**Conceptes introduïts:** comunicació en temps real, sincronització d'avatars, radar de proximitat, volum espacial i separació entre joc Phaser i transport Socket.IO.
+
+**Projecte:** `TutoPhaser1/poc-fase5-oficina-virtual/`
+
 ## Arquitectura comuna
 
 ```text
@@ -84,12 +101,17 @@ App.vue
   ├── Controls i estat reactiu
   ├── Indicadors de sala i monitor
   ├── Contingut MP4 i modal
+  ├── Perfil, radar i volum espacial
   └── PhaserCanvas.vue
         ├── Instància de Phaser
         ├── Escena de Phaser
         ├── Mapa Tiled
         ├── Col·lisions i moviment
+        ├── Avatars remots
         └── Esdeveniments cap a Vue
+
+Socket.IO relay
+  └── Retransmissió temporal de perfils i posicions
 ```
 
 ### Vue
@@ -128,8 +150,9 @@ Vue pot cridar mètodes exposats per `PhaserCanvas.vue`, com ara `bloquejarContr
 - JavaScript ES Modules
 - Tiled
 - HTML5 Canvas i Phaser Arcade Physics
+- Socket.IO
 
-Les quatre fases mantenen les mateixes dependències principals. Les diferències són a l'escena, el mapa i la integració entre Vue i Phaser.
+Les fases mantenen les mateixes dependències principals. La Fase 5 afegeix `socket.io-client` al frontend i `socket.io` al servidor relay.
 
 ## Requisits
 
@@ -154,8 +177,27 @@ Rutes de les altres fases:
 PoC_Fase2  -> TutoPhaser1/poc-fase2-tiled
 PoC_Fase3  -> TutoPhaser1/poc-fase3-moviment-zones
 PoC_Fase4  -> TutoPhaser1/poc-fase4-oficina-virtual
-main       -> TutoPhaser1/poc-fase4-oficina-virtual
+PoC_Fase5  -> TutoPhaser1/poc-fase5-oficina-virtual
+main       -> TutoPhaser1/poc-fase5-oficina-virtual
 ```
+
+Per executar la Fase 5 cal iniciar el client i el relay:
+
+```sh
+cd TutoPhaser1/poc-fase5-oficina-virtual
+npm install
+npm run dev
+```
+
+En un altre terminal:
+
+```sh
+cd TutoPhaser1/poc-fase5-oficina-virtual/server
+npm install
+npm start
+```
+
+El relay escolta a `http://127.0.0.1:3000`. Obre dues pestanyes o finestres del client per provar la presència i el radar.
 
 Per canviar de fase:
 
@@ -232,16 +274,17 @@ Per a vídeo en temps real o WebRTC, el component hauria d'assignar `video.srcOb
 
 ## Diferències principals entre fases
 
-| Aspecte | Fase 1 | Fase 2 | Fase 3 | Fase 4 |
-| --- | --- | --- | --- | --- |
-| Tecnologies | Vue + Phaser | Vue + Phaser + Tiled | Fase 2 + física | Fase 3 + interfície multimèdia |
-| Avatar | Cercle animat | Cercle sobre el mapa | Spritesheet animat | Spritesheet animat |
-| Moviment | No | No | Sí | Sí |
-| Col·lisions | No | Configurades al mapa | Activades | Activades |
-| Zones | No | Definides i mostrades | Detectades | Detectades i integrades |
-| Monitors | No | Representats | Detecció de proximitat | Contingut MP4 i modal |
-| Comunicació | Props Vue → Phaser | Esdeveniments mapa → Vue | Esdeveniments bidireccionals | Esdeveniments + bloqueig de controls |
+| Aspecte | Fase 1 | Fase 2 | Fase 3 | Fase 4 | Fase 5 |
+| --- | --- | --- | --- | --- | --- |
+| Tecnologies | Vue + Phaser | Vue + Phaser + Tiled | Fase 2 + física | Fase 3 + interfície multimèdia | Fase 4 + Socket.IO |
+| Avatar | Cercle animat | Cercle sobre el mapa | Spritesheet animat | Spritesheet animat | Spritesheet local i remot |
+| Moviment | No | No | Sí | Sí | Sí |
+| Col·lisions | No | Configurades al mapa | Activades | Activades | Activades |
+| Zones | No | Definides i mostrades | Detectades | Detectades i integrades | Detectades i integrades |
+| Monitors | No | Representats | Detecció de proximitat | Contingut MP4 i modal | Contingut MP4, modal i volum espacial |
+| Presència remota | No | No | No | No | Sí |
+| Comunicació | Props Vue → Phaser | Esdeveniments mapa → Vue | Esdeveniments bidireccionals | Esdeveniments + bloqueig de controls | Esdeveniments + Socket.IO |
 
 ## Estat actual
 
-La branca `main` conté la Fase 4 completa a `TutoPhaser1/poc-fase4-oficina-virtual/`. Les fases anteriors romanen disponibles com a branques Git independents i formen un recorregut progressiu des de la integració bàsica fins a l'oficina virtual.
+La branca `main` conté la Fase 5 completa a `TutoPhaser1/poc-fase5-oficina-virtual/`. Les fases anteriors romanen disponibles com a branques Git independents i formen un recorregut progressiu des de la integració bàsica fins a l'oficina virtual multijugador.
